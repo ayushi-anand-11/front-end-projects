@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySprint – Student Study Planner</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="stylesss.css" />
+</head>
+<body>̥
+̥
+  <!-- ============ HEADER / NAVIGATION ============ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="logo">
+        <span class="logo-mark" aria-hidden="true">◆</span>̥
+        StudySprint
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#add-task">Add Task</a>
+        <a href="#task-board">My Tasks</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO SECTION ==========̥== -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <!-- decorative ruled-notebook lines in the background, purely visual -->
+      <div class="hero-rule-lines" aria-hidden="true"></div>
+̥
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Today's session</p>
+          <h1 id="hero-heading">
+            Plan the sprint.<br />
+            Beat the deadline.
+          </h1>
+          <p class="hero-subtext">
+            StudySprint keeps every assignment, reading, and revision task in one
+            place,so you always know exactly what's next.
+          </p>
+          <a href="#add-task" class="btn btn-primary">Add your first task</a>
+        </div>
+
+        <!-- SIGNATURE ELEMENT: a live circular progress ring that reflects
+             today's real completion percentage. This is not decorative —
+             it updates the moment a task is added, checked, or removed. -->
+        <div class="hero-stat-card" aria-live="polite">
+          <div class="progress-ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 140 140">
+              <circle class="progress-ring-track" cx="70" cy="70" r="60" />
+              <circle
+                id="progress-ring-fill"
+                class="progress-ring-fill"
+                cx="70"
+                cy="70"
+                r="60"
+              />
+            </svg>
+            <div class="progress-ring-label">
+              <span id="progress-percent">0%</span>
+              <small>complete</small>
+            </div>
+          </div>
+
+          <dl class="hero-stat-list">
+            <div class="hero-stat-item">
+              <dt>Total</dt>
+              <dd id="stat-total">0</dd>
+            </div>
+            <div class="hero-stat-item">
+              <dt>Done</dt>
+              <dd id="stat-completed">0</dd>
+            </div>
+            <div class="hero-stat-item">
+              <dt>Pending</dt>
+              <dd id="stat-pending">0</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ADD TASK FORM ============ -->
+    <section class="add-task-section" id="add-task" aria-labelledby="add-task-heading">
+      <div class="container">
+        <h2 id="add-task-heading">Add a study task</h2>
+        <p class="section-subtext">Fill in the details below — every field matters for keeping your sprint on track.</p>
+
+        <!-- novalidate: we handle validation ourselves in JS so we can show
+             custom, friendly error messages instead of the browser default -->
+        <form id="task-form" class="task-form" novalidate>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="subject-input">Subject</label>
+              <input
+                type="text"
+                id="subject-input"
+                name="subject"
+                placeholder="e.g. Organic Chemistry"
+                autocomplete="off"
+              />
+              <span class="field-error" id="subject-error"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="task-name-input">Task name</label>
+              <input
+                type="text"
+                id="task-name-input"
+                name="taskName"
+                placeholder="e.g. Finish reaction mechanisms sheet"
+                autocomplete="off"
+              />
+              <span class="field-error" id="task-name-error"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="due-date-input">Due date</label>
+              <input type="date" id="due-date-input" name="dueDate" />
+              <span class="field-error" id="due-date-error"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="priority-select">Priority</label>
+              <select id="priority-select" name="priority">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">
+            + Add task
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ TASK BOARD (search, filters, cards) ============ -->
+    <section class="task-board-section" id="task-board" aria-labelledby="task-board-heading">
+      <div class="container">
+        <div class="task-board-header">
+          <h2 id="task-board-heading">Your tasks</h2>
+
+          <div class="task-controls">
+            <!-- search box -->
+            <div class="search-wrap">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input
+                type="search"
+                id="search-input"
+                placeholder="Search by subject or task name…"
+                aria-label="Search tasks"
+              />
+            </div>
+
+            <!-- filter buttons: All / Completed / Pending -->
+            <div class="filter-group" role="group" aria-label="Filter tasks">
+              <button class="filter-btn is-active" data-filter="all">All</button>
+              <button class="filter-btn" data-filter="pending">Pending</button>
+              <button class="filter-btn" data-filter="completed">Completed</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task cards are injected here by JavaScript -->
+        <div id="task-list" class="task-grid"></div>
+
+        <!-- Friendly empty state, shown/hidden by JS -->
+        <div id="empty-state" class="empty-state" hidden>
+          <p class="empty-state-emoji" aria-hidden="true">📚</p>
+          <h3 id="empty-state-title">No tasks yet</h3>
+          <p id="empty-state-text">Add your first task above and it will show up here.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>built one sprint at a time.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

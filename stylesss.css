@@ -1,0 +1,683 @@
+:root {
+  /* Background */
+  --color-bg: #0f1117;
+  --color-surface: #1a1d24;
+  --color-border: #2b313d;
+
+  /* Typography */
+  --color-ink: #ffffff;
+  --color-ink-soft: #d1d5db;
+  --color-ink-light: #9ca3af;
+  --color-ink-muted: #6b7280;
+
+  /* Accent */
+  --color-primary: #17a398;
+  --color-primary-dark: #128a80;
+  --color-primary-light: rgba(23, 163, 152, 0.15);
+
+  /* Priority */
+  --color-high: #e2574c;
+  --color-medium: #f2a65a;
+  --color-low: #4c9f70;
+  --color-danger: #e2574c;
+
+  /* Typography */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Spacing */
+  --space-xs: 0.5rem;
+  --space-sm: 0.875rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+
+  /* Shared values */
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --shadow-card: 0 8px 24px rgba(0,0,0,0.25);
+  --shadow-card-hover: 0 14px 32px rgba(0,0,0,0.4);
+  --transition-base: 200ms ease;
+}
+
+/* ---------- 2. RESET / BASE STYLES ---------- */
+* {
+  box-sizing: border-box; /* padding/border no longer add to element width */
+}
+
+html {
+  scroll-behavior: smooth; /* smooth scroll for the nav "jump to section" links */
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-ink-light);
+  background: var(--color-bg);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  line-height: 1.1;
+  margin-bottom: var(--space-sm);
+}
+
+h2 {
+  font-family: var(--font-display);
+  color: var(--color-ink-soft);
+  line-height: 1.2;
+  margin-bottom: var(--space-sm);
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  color: var(--color-ink-light);
+  line-height: 1.3;
+  margin-bottom: var(--space-xs);
+}
+
+p {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-ink-light);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+/* Visible keyboard focus for accessibility — never remove this without
+   replacing it with something equally visible. */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- 3. LAYOUT HELPERS ---------- */
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: var(--space-md);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: none;
+  border-radius: 999px;
+  padding: 0.85rem 1.6rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--transition-base), box-shadow var(--transition-base),
+    background var(--transition-base);
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(23, 163, 152, 0.35);
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(23, 163, 152, 0.4);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* ---------- 4. HEADER & NAV ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;̥
+  background: rgba(171, 125, 223, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-sm);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: var(--color-ink);
+}
+
+.logo-mark {
+  color: var(--color-primary);
+}
+
+.main-nav {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.main-nav a {
+  font-weight: 500;
+  color: var(--color-ink-soft);
+  transition: color var(--transition-base);
+}
+
+.main-nav a:hover {
+  color: var(--color-primary);
+}
+
+/* ---------- 5. HERO SECTION ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--space-xl);
+}
+
+/* Decorative ruled-notebook lines behind the hero content — a quiet nod
+   to the "study notebook" theme without being loud about it. */
+.hero-rule-lines {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 38px,
+    rgba(255,255,255,0.08) 39px
+  );
+  mask-image: linear-gradient(to bottom, transparent, black 20%, black 70%, transparent);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.hero-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary-dark);
+  background: var(--color-primary-light);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  margin-bottom: var(--space-sm);
+}
+
+.hero h1 {
+  font-size: clamp(2.25rem, 4vw + 1rem, 3.4rem);
+  font-weight: 600;
+}
+
+.hero-subtext {
+  font-size: 1.05rem;
+  max-width: 42ch;
+  margin-bottom: var(--space-md);
+}
+
+/* -- hero stat card: houses the signature progress ring -- */
+.hero-stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  animation: rise-in 500ms ease both;
+}
+
+.progress-ring-wrap {
+  position: relative;
+  width: 140px;
+  height: 140px;
+}
+
+.progress-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* start the ring fill from the top */
+}
+
+.progress-ring-track {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 12;
+}
+
+.progress-ring-fill {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 12;
+  stroke-linecap: round;
+  /* circumference of r=60 circle ≈ 377. JS sets stroke-dashoffset
+     to visually "fill" the ring based on completion percentage. */
+  stroke-dasharray: 377;
+  stroke-dashoffset: 377;
+  transition: stroke-dashoffset 600ms ease;
+}
+
+.progress-ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+}
+
+.progress-ring-label span {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.progress-ring-label small {
+  color: var(--color-ink-soft);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.hero-stat-list {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.hero-stat-item {
+  text-align: center;
+}
+
+.hero-stat-item dt {
+  font-size: 0.75rem;
+  color: var(--color-ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hero-stat-item dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* ---------- 6. ADD TASK FORM ---------- */
+.add-task-section {
+  padding-block: var(--space-xl);
+}
+
+.section-subtext {
+  max-width: 60ch;
+  margin-bottom: var(--space-lg);
+}
+
+.task-form {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-field label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.form-field input,
+.form-field select {
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: 0 0 0 4px var(--color-primary-light);
+}
+
+/* Applied via JS when a field fails validation */
+.form-field.has-error input,
+.form-field.has-error select {
+  border-color: var(--color-danger);
+}
+
+.field-error {
+  min-height: 1.1em;
+  font-size: 0.8rem;
+  color: var(--color-danger);
+}
+
+/* ---------- 7. TASK BOARD ---------- */
+.task-board-section {
+  padding-block: 0 var(--space-xl);
+}
+
+.task-board-header {
+  margin-bottom: var(--space-md);
+}
+
+.task-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  justify-content: space-between;
+  align-items: center;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1 1 260px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-ink-soft);
+}
+
+#search-input {
+  width: 100%;
+  padding: 0.7rem 1rem 0.7rem 2.4rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+
+#search-input:focus {
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+.filter-group {
+  display: flex;
+  gap: 0.4rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 0.3rem;
+  border-radius: 999px;
+}
+
+.filter-btn {
+  border: none;
+  background: transparent;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-weight: 500;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  transition: background var(--transition-base), color var(--transition-base);
+}
+
+.filter-btn:hover {
+  color: var(--color-ink);
+}
+
+.filter-btn.is-active {
+  background: var(--color-ink);
+  color: #ffffff;
+}
+
+/* -- task grid: responsive card layout via CSS Grid -- */
+.task-grid {
+  margin-top: var(--space-lg);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-md);
+}
+
+.task-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border-left: 5px solid var(--priority-color, var(--color-primary));
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  animation: rise-in 400ms ease both;
+}
+
+.task-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.task-card.is-completed {
+  opacity: 0.65;
+}
+
+.task-card.is-completed .task-name {
+  text-decoration: line-through;
+  color: var(--color-ink-soft);
+}
+
+.task-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.task-subject {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-primary-dark);
+  background: var(--color-primary-light);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+.priority-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--priority-color, var(--color-primary));
+}
+
+.task-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.task-due {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-ink-soft);
+}
+
+.task-due.is-overdue {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.task-card-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 0.6rem;
+  padding-top: 0.6rem;
+}
+
+.task-action-btn {
+  flex: 1;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-bg);
+  border-radius: 10px;
+  padding: 0.55rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background var(--transition-base), border-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.complete-btn:hover {
+  border-color: var(--color-low);
+  color: var(--color-low);
+}
+
+.delete-btn:hover {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+/* ---------- 8. EMPTY STATE ---------- */
+.empty-state {
+  text-align: center;
+  padding: var(--space-xl) var(--space-md);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  margin-top: var(--space-lg);
+}
+
+.empty-state-emoji {
+  font-size: 2.5rem;
+  margin-bottom: var(--space-xs);
+}
+
+/* ---------- 9. FOOTER ---------- */
+.site-footer {
+  padding-block: var(--space-md);
+  text-align: center;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-ink-soft);
+  font-size: 0.9rem;
+}
+
+/* ---------- 10. ANIMATIONS ---------- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-stat-card,
+  .task-card {
+    animation: none;
+  }
+  .progress-ring-fill {
+    transition: none;
+  }
+}
+
+/* ---------- 11. RESPONSIVE BREAKPOINTS ---------- */
+
+/* Tablet */
+@media (max-width: 900px) {
+  .hero-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-stat-card {
+    max-width: 360px;
+    margin-inline: auto;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .main-nav {
+    gap: var(--space-sm);
+    font-size: 0.9rem;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  .task-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-group {
+    justify-content: space-between;
+  }
+
+  .task-grid {
+    grid-template-columns: 1fr;
+  }
+}
