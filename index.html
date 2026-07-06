@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ledger — Personal Finance Tracker</title>
+
+<!-- Fonts: Fraunces (display/numbers), Manrope (UI text), IBM Plex Mono (data/labels) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Chart.js for pie + trend charts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Ambient background texture -->
+  <div class="bg-grain" aria-hidden="true"></div>
+
+  <div class="app">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <path d="M6 4h20v24l-5-4-5 4-5-4-5 4V4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <line x1="10" y1="11" x2="22" y2="11" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="10" y1="16" x2="22" y2="16" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </span>
+        <span class="brand-name">Ledger</span>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item is-active" data-view="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="12" width="4" height="9" stroke="currentColor" stroke-width="1.8"/><rect x="10" y="6" width="4" height="15" stroke="currentColor" stroke-width="1.8"/><rect x="17" y="3" width="4" height="18" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="transactions">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Ledger entries</span>
+        </button>
+        <button class="nav-item" data-view="goal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>
+          <span>Savings goal</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span class="theme-label">Light mode</span>
+        </button>
+        <p class="footer-note">Data stays on this device.</p>
+      </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <main class="main">
+
+      <!-- Top bar -->
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="dateEyebrow">—</p>
+          <h1 class="page-title" id="pageTitle">Overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <select id="monthFilter" class="month-select"></select>
+          <button class="btn btn-ghost" id="openExpenseBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Expense
+          </button>
+          <button class="btn btn-primary" id="openIncomeBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Income
+          </button>
+        </div>
+      </header>
+
+      <!-- ============ DASHBOARD VIEW ============ -->
+      <section class="view is-active" id="view-dashboard">
+
+        <!-- Summary cards -->
+        <div class="summary-grid">
+          <div class="card summary-card">
+            <div class="summary-head">
+              <span class="summary-label">Total balance</span>
+              <span class="chip chip-neutral">Net</span>
+            </div>
+            <p class="summary-figure" id="statBalance">₹0</p>
+            <p class="summary-sub" id="statBalanceSub">Across all time</p>
+          </div>
+
+          <div class="card summary-card">
+            <div class="summary-head">
+              <span class="summary-label">Income this month</span>
+              <span class="chip chip-teal">In</span>
+            </div>
+            <p class="summary-figure figure-teal" id="statIncome">₹0</p>
+            <p class="summary-sub" id="statIncomeSub">0 entries</p>
+          </div>
+
+          <div class="card summary-card">
+            <div class="summary-head">
+              <span class="summary-label">Expenses this month</span>
+              <span class="chip chip-rose">Out</span>
+            </div>
+            <p class="summary-figure figure-rose" id="statExpense">₹0</p>
+            <p class="summary-sub" id="statExpenseSub">0 entries</p>
+          </div>
+
+          <div class="card summary-card">
+            <div class="summary-head">
+              <span class="summary-label">Savings rate</span>
+              <span class="chip chip-gold">Goal</span>
+            </div>
+            <p class="summary-figure figure-gold" id="statSavingsRate">0%</p>
+            <p class="summary-sub" id="statSavingsSub">of income saved</p>
+          </div>
+        </div>
+
+        <!-- ledger stitch divider -->
+        <div class="stitch" aria-hidden="true"></div>
+
+        <div class="analytics-grid">
+
+          <!-- Monthly trend -->
+          <div class="card chart-card">
+            <div class="card-head">
+              <div>
+                <h3>Monthly analytics</h3>
+                <p class="card-sub">Income vs. expenses, last 6 months</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Pie chart -->
+          <div class="card chart-card">
+            <div class="card-head">
+              <div>
+                <h3>Spending breakdown</h3>
+                <p class="card-sub" id="pieMonthLabel">By category, this month</p>
+              </div>
+            </div>
+            <div class="chart-wrap pie-wrap">
+              <canvas id="pieChart"></canvas>
+              <div class="pie-empty" id="pieEmpty">No expenses logged yet</div>
+            </div>
+            <ul class="legend" id="pieLegend"></ul>
+          </div>
+
+          <!-- Savings goal dial -->
+          <div class="card goal-card">
+            <div class="card-head">
+              <div>
+                <h3>Savings goal</h3>
+                <p class="card-sub" id="goalName">No goal set</p>
+              </div>
+              <button class="icon-btn" id="editGoalBtn" aria-label="Edit goal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="gauge-wrap">
+              <svg id="gaugeSvg" viewBox="0 0 260 180"></svg>
+              <div class="gauge-readout">
+                <span class="gauge-percent" id="gaugePercent">0%</span>
+                <span class="gauge-caption">reached</span>
+              </div>
+            </div>
+            <div class="goal-figures">
+              <div>
+                <span class="goal-figure-label">Saved</span>
+                <span class="goal-figure-value" id="goalSaved">₹0</span>
+              </div>
+              <div>
+                <span class="goal-figure-label">Target</span>
+                <span class="goal-figure-value" id="goalTarget">₹0</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="stitch" aria-hidden="true"></div>
+
+        <!-- Recent entries -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Recent entries</h3>
+              <p class="card-sub">Latest activity across income and expenses</p>
+            </div>
+            <button class="link-btn" data-view-link="transactions">View all</button>
+          </div>
+          <div class="table-wrap">
+            <table class="ledger-table" id="recentTable">
+              <thead>
+                <tr><th>Date</th><th>Description</th><th>Category</th><th class="ta-right">Amount</th></tr>
+              </thead>
+              <tbody id="recentTableBody"></tbody>
+            </table>
+            <p class="empty-state" id="recentEmpty">No transactions yet — add your first income or expense.</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============ TRANSACTIONS VIEW ============ -->
+      <section class="view" id="view-transactions">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>All ledger entries</h3>
+              <p class="card-sub" id="txCountLabel">0 entries</p>
+            </div>
+            <div class="filter-group">
+              <button class="filter-chip is-active" data-filter="all">All</button>
+              <button class="filter-chip" data-filter="income">Income</button>
+              <button class="filter-chip" data-filter="expense">Expense</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="ledger-table" id="fullTable">
+              <thead>
+                <tr><th>Date</th><th>Description</th><th>Category</th><th class="ta-right">Amount</th><th></th></tr>
+              </thead>
+              <tbody id="fullTableBody"></tbody>
+            </table>
+            <p class="empty-state" id="fullEmpty">No transactions match this filter.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ GOAL VIEW ============ -->
+      <section class="view" id="view-goal">
+        <div class="goal-detail-grid">
+          <div class="card goal-card goal-card-large">
+            <div class="card-head">
+              <div>
+                <h3 id="goalNameLarge">No goal set</h3>
+                <p class="card-sub">Tracked from your net balance</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="editGoalBtn2">Edit goal</button>
+            </div>
+            <div class="gauge-wrap gauge-wrap-large">
+              <svg id="gaugeSvgLarge" viewBox="0 0 260 180"></svg>
+              <div class="gauge-readout">
+                <span class="gauge-percent" id="gaugePercentLarge">0%</span>
+                <span class="gauge-caption">reached</span>
+              </div>
+            </div>
+            <div class="goal-figures">
+              <div>
+                <span class="goal-figure-label">Saved</span>
+                <span class="goal-figure-value" id="goalSavedLarge">₹0</span>
+              </div>
+              <div>
+                <span class="goal-figure-label">Target</span>
+                <span class="goal-figure-value" id="goalTargetLarge">₹0</span>
+              </div>
+              <div>
+                <span class="goal-figure-label">Remaining</span>
+                <span class="goal-figure-value" id="goalRemaining">₹0</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>About this goal</h3>
+            <p class="card-sub goal-note">Your savings progress is calculated automatically as <strong>total income minus total expenses</strong>. Set a target once, then keep logging entries — the dial fills in as your balance grows.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============ MODALS ============ -->
+  <div class="modal-overlay" id="modalOverlay">
+
+    <!-- Income / Expense form -->
+    <div class="modal" id="txModal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Add income</h3>
+        <button class="icon-btn" data-close-modal aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form id="txForm">
+        <input type="hidden" id="txType" value="income" />
+        <div class="field">
+          <label for="txAmount">Amount</label>
+          <div class="amount-input">
+            <span>₹</span>
+            <input type="number" id="txAmount" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="txDesc">Description</label>
+          <input type="text" id="txDesc" placeholder="e.g. Freelance payment" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="txCategory">Category</label>
+            <select id="txCategory"></select>
+          </div>
+          <div class="field">
+            <label for="txDate">Date</label>
+            <input type="date" id="txDate" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="txSubmitBtn">Add income</button>
+      </form>
+    </div>
+
+    <!-- Goal edit -->
+    <div class="modal" id="goalModal">
+      <div class="modal-head">
+        <h3>Set savings goal</h3>
+        <button class="icon-btn" data-close-modal aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form id="goalForm">
+        <div class="field">
+          <label for="goalNameInput">Goal name</label>
+          <input type="text" id="goalNameInput" placeholder="e.g. Emergency fund" required />
+        </div>
+        <div class="field">
+          <label for="goalTargetInput">Target amount</label>̥
+          <div class="amount-input">
+            <span>₹</span>
+            <input type="number" id="goalTargetInput" step="1" min="1" placeholder="0" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save goal</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
